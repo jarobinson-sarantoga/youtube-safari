@@ -1,5 +1,16 @@
 # AGENTS.md
 
+<!-- BEGIN SHARED ENGINEERING STANDARD -->
+<!-- source-sha256: e5371f10d1235a12a4fd5efe820d1425769f355164df793dbb5a98de193764ea -->
+## Shared engineering standard: app scrolling and list loading
+
+- **The page never scrolls.** The web document and desktop window use a viewport-bound app shell at every breakpoint. Header/navigation and persistent actions stay outside the scroll area; only the relevant named content panel scrolls. Give flex/grid scroll children a real size boundary (for example, `min-height: 0` and `overflow: auto`). Keep focus visible and all content reachable by keyboard, touch, screen reader and at zoom; don't clip content as a substitute for a proper scroll region.
+- **Infinite scroll, backed by cursors.** When a collection needs incremental loading, use an opaque continuation cursor or provider continuation token, with a stable ordering and unique tie-breaker. Load continuously near the end of the owning scroll panel. Do not use numbered pages, page-number parameters, offset pagination, or previous/next-page controls for new app interfaces or first-party list APIs. Small bounded lists need neither pagination nor a fake cursor.
+- **Handle real list states.** Deduplicate entries, guard duplicate requests, reset cursors when filters/sort change, preserve position when appending, and show loading, empty, retry and end states. A keyboard-accessible “Load more” or retry fallback may supplement automatic loading; it is not numbered pagination. Never label a client-side offset as a cursor. If a third-party source only supports offsets, isolate that constraint at the adapter and don't expose page controls; if stable continuation cannot be guaranteed, flag it before shipping.
+- **Verify behavior.** For touched list/shell flows, check desktop and narrow layouts (including mobile keyboard or browser zoom as relevant): document scroll remains zero, the correct panel scrolls, cursors append without duplicate rows or focus jumps, and terminal/error states work. Preserve repo-specific rules. Apply on new or touched flows; don't rewrite unrelated screens merely to migrate doctrine.
+<!-- END SHARED ENGINEERING STANDARD -->
+
+
 Guidance for AI agents working in this repository.
 
 ## Project
