@@ -1,13 +1,22 @@
 # AGENTS.md
 
 <!-- BEGIN SHARED ENGINEERING STANDARD -->
-<!-- source-sha256: e5371f10d1235a12a4fd5efe820d1425769f355164df793dbb5a98de193764ea -->
+<!-- source-sha256: 1edf36fd7e7658a09a029b0c8ca3abbfeea00fa44f6485c213ac7ec0c3bbd8de -->
 ## Shared engineering standard: app scrolling and list loading
 
 - **The page never scrolls.** The web document and desktop window use a viewport-bound app shell at every breakpoint. Header/navigation and persistent actions stay outside the scroll area; only the relevant named content panel scrolls. Give flex/grid scroll children a real size boundary (for example, `min-height: 0` and `overflow: auto`). Keep focus visible and all content reachable by keyboard, touch, screen reader and at zoom; don't clip content as a substitute for a proper scroll region.
 - **Infinite scroll, backed by cursors.** When a collection needs incremental loading, use an opaque continuation cursor or provider continuation token, with a stable ordering and unique tie-breaker. Load continuously near the end of the owning scroll panel. Do not use numbered pages, page-number parameters, offset pagination, or previous/next-page controls for new app interfaces or first-party list APIs. Small bounded lists need neither pagination nor a fake cursor.
 - **Handle real list states.** Deduplicate entries, guard duplicate requests, reset cursors when filters/sort change, preserve position when appending, and show loading, empty, retry and end states. A keyboard-accessible “Load more” or retry fallback may supplement automatic loading; it is not numbered pagination. Never label a client-side offset as a cursor. If a third-party source only supports offsets, isolate that constraint at the adapter and don't expose page controls; if stable continuation cannot be guaranteed, flag it before shipping.
 - **Verify behavior.** For touched list/shell flows, check desktop and narrow layouts (including mobile keyboard or browser zoom as relevant): document scroll remains zero, the correct panel scrolls, cursors append without duplicate rows or focus jumps, and terminal/error states work. Preserve repo-specific rules. Apply on new or touched flows; don't rewrite unrelated screens merely to migrate doctrine.
+
+
+## Shared engineering standard: UI kit, assets, and motion
+
+- **One UI monorepo.** The `ui-primitives` monorepo owns reusable UI/UX and interaction design for our apps. Use its published or pinned exports for all UI elements and its tokens for appearance and behavior. App repos compose kit exports and bind product data and behavior; do not create app-local substitutes or forks of kit components, ad hoc UI styling, or hard-code design values. This includes layout spacing, color, type, radii, elevation, z-order, breakpoints, icon sizes and stroke, animation timing, easing, and spring parameters. Domain data and platform behavior are not design tokens.
+- **Make missing pieces upstream.** If there is no appropriate component, variant, icon, token, or motion primitive, implement and verify it in `ui-primitives` first, then consume a pinned kit revision. Don’t ship a temporary app-local clone. Product views may compose kit primitives; shared behavior and styling stay in the kit, including platform-neutral adapters where needed.
+- **Own the assets in source control.** Reusable icons, artwork and other UI assets belong in the kit’s versioned source/registry; product-specific brand and content assets belong in the appropriate app repo. Keep source assets and licensing/provenance as applicable. Do not rely on CDN-only assets, hotlinks, undocumented local files, untracked generated exports, or emoji substitutes for interface icons.
+- **Make interactions feel alive.** Put motion in the kit and use it for feedback and continuity: press/release response, selected-state indicators that follow the control, interruptible springs, and drag/sheet transitions that track the gesture. Take interaction and component inspiration from the Liquid Glass work, **not its materials**: do not copy the glass surface, translucency/refraction, or blur as a visual treatment. Use purposeful feedback rather than gratuitous loops; honor reduced motion, preserve focus, and keep interactions responsive.
+- **Verify real behavior, not preview pages.** Do not create or maintain showcase preview pages for this standard. Keep component tests and dedicated internal fixtures or targeted visual checks for normal/reduced-motion, web/desktop parity where relevant, keyboard/focus, and motion interruption. Fix kit issues upstream instead of adjusting consumers to match a preview.
 <!-- END SHARED ENGINEERING STANDARD -->
 
 
